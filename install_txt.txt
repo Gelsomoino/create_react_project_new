@@ -1,0 +1,204 @@
+1. 全局安装
+    npm i -g create-react-app
+
+2. 切换到想创建项目的目录，使用
+    create-react-app 项目名称    如：create-react-app my-app
+
+3. 进入项目文件
+   cd my-app
+
+4. 启动项目 
+   npm start  或 yarn start 
+  (在学习过程中 ，建议使用 yarn start）
+
+
+yarn eject | npm run eject  生成一堆配置文件，且不能删除不能撤退
+
+
+/*       ------      */
+UUID安装 
+npm install uuid
+
+一次性检查多个包
+npm list uuid react react-dom
+
+查看所有已安装的包
+npm list   # 或简写  npm ls
+
+/*       ------      */
+
+
+
+生成项目后
+.git文件 
+.gitignore  文件    git的忽略文件
+
+
+在下载react 项目后 没有 node_modules 文件 需要 执行 npm i  安装所有依赖
+
+
+功能界面的组件化编码流程（通用）
+1.拆分组件 （拆分界面，抽取组件）
+2.实现静态组件（使用组件实现静态页面效果）
+3.实现动态组件
+  3.1动态显示初始化数据
+       数据类型、数据名称、保存在那个组件
+  3.2 交互（从绑定事件监听开始）  
+
+数组的reduce方法
+语法
+     *    arr.reduce((preValue, current, index, arr)=>{},initialValue)
+     *    - arr: 当前操作的数组
+     *    - preValue: 
+     *      - 第一次执行回调时为给定的初始值initialValue,
+     *      - 以后是上一次执行回调的返回值
+     *      - 备注：若没有传入initialValue，
+     *        则第一次的preValue值是数组中第一个元素的值
+     *    - current: 表示当前正在处理的元素
+     *    - index：表示当前正在处理的数组元素的索引，
+     *      - 若传入了initialValue值，则为0，否则为1
+     *    - array: 当前操作的数组（就是arr）
+     *    - initialValue： 表示初始值，一般做数学运算时设置为0，若筛选最值可以不传
+
+state = {
+            todos: [
+                {id: '001', name: '打游戏', done: true},
+                {id: '002', name: '看电影', done: true},
+                {id: '003', name: '练书法', done: true},
+                {id: '004', name: '游泳', done: false}
+            ]
+        };
+checkedAll = (done) => {
+        const { todos } = this.state;
+        const newList = todos.map((todoObj) => ({
+            ...todoObj, 
+            done: done
+        }));
+        this.setState({ todos: newList });
+    }
+ const { todos } = this.state; 中 { todos }应与state 下的 todos 一致，不然会报错
+
+
+
+箭头函数 test=()=>{}默认想返回一个对象时不能出现{}要用（）包裹
+
+########
+当出现了一些不能解决的奇葩问题时
+stackoverflow.com  服务器在国外，访问慢
+segmentfault.com  (思否--仿stackoverflow.com)
+
+##################################
+如何在React中解决域问题：
+1.跨域是如何产生的
+    在浏览器环境下且 通过Ajax（引擎）请求---form表单不受限制
+    跨域是Ajax不能获取数据了，但可正常请求
+2.什么是跨域（）
+ (1)所处的位置和目标位置不同域（不同源）
+
+ 
+3.如何解决跨域
+  （1）jsonp ---不算解决跨域，绕开XHR请求
+   (2) cors ====>配置请求头（至少7个）
+   (3) 借助代理 （一台中间服务器），前后端不需要做任何改变====（两台服务器通信）
+       要求给代理服务器（翻墙）尽量避免敏感信息
+     * 方法一：
+      在package.json中追加配置
+      如： "proxy":"http://localhost:5000"
+      说明：
+      1.优点： 配置简单，前端请求资源时可以不加任何前缀
+      2.缺点： 不能配置多个代理
+      3.工作方式： 上述方式配置代理，当用Ajax请求了3000不存在的资源时，那么该请求会转发给5000
+      （优先匹配前端资源--会把public中的index.html主页面返回）
+       有可能出现前端资源和后端资源重名，会直接返回前端资源   
+
+     例：在http://localhost:3000 上没有（students) 向http://localhost:5000 (有students)发送请求，请求数据
+     "proxy":"http://localhost:5000"  //转发地址（ 只到端口 ）   ===》配置完成后要重启项目服务
+    （"proxy":"http://localhost:5000"  只能配置一台服务器）
+     App.json中
+     import axios from 'axios'
+
+     export default class App extends Component{
+        axios({
+            url:'http://localhost:3000/students'
+            method:'get'
+        }).then(
+            response => { console.log ('成功',response.data)}
+            error => { console.log ('失败',error)}
+        )
+
+
+        render(){
+            return(
+                <div><button>点击获取学生信息</button></div>
+            )
+        }
+     }
+
+         *方法二
+           第一步：在src下创建配置文件（文件不允许改名，必须为setupProxy.js） 
+                  src/setupProxy.js
+           第二步：编写setupProxy.js配置具体代理规则
+           (打开 npmjs.com 搜索 create-react-app ==> 点击 homework --> user guide 下的链接，打开create-react-app官网)
+           create-react-app.dev/docs/getting-started
+
+           其配置代码如下：
+              const proxy=require('http-proxy-middleware')
+
+              module.exports = function (app) {
+                app.use(
+                    proxy(
+                        '/api1',{  //api1是需要转发的请求（所有带有/api1前缀的请求都会转发给5000）只有/api开关的请求，才转发给后端服务器
+                            createProxyMiddleward({
+                                target:'http://localhost:5000' //  配置转发目标转发地址（能返回数据的服务器地址）                              
+                                pathRewrite: {'^/api':''} //重写路径，目标是替换掉之前的/api 
+                                changeOrigin : true  //控制服务器接收的请求头中的Host字段 
+                                                       可以不写==》
+                                                       写->会与被请求的host一致 
+                                /*
+                                当 changeOrigin : true  //服务器接收的请求头中的Host为：localhost:5000 
+                                当 changeOrigin : false //服务器接收的请求头中的Host为：localhost:3000
+                                changeOrigin默认为false, 一般将changeOrigin的值设为 true  
+
+                                */                       
+
+                            })    
+                        }
+                    ),
+                    proxy('/api_v2.0'{
+                        target: 'http://localhost:5001',
+                        changeOrigin:true,
+                        pathRewrite:{'^/api_v2.0':''}
+
+                    })                       
+                )
+              }
+              说明：
+              1. 优点： 可以配置多个代理，可灵活控制请求是否走代理
+              2. 缺点： 配置繁琐，前端请求资源必须加前缀
+
+# ##################
+react中引入第三方资源时 ，可放在public下 ,然后通过public下的index.html 引入（浏览器不会对其进入预检查）
+
+# ##################
+安装 axios
+yarn add axios
+
+########
+***订阅完成后要记得取消订阅
+消息订阅与发布技术（相当于一个对讲机 可以任意组件间通信 ，问题是注意消息名称重复后 造成信息错乱）
+ ---pubsub  
+   //安装 yarn add pubsub-js   
+   //引用 import PubSub from 'pubsub-js'
+   //使用 PubSub.subscribe('test',(_,data) =>{  //接收到2个参数一个是消息名（且msg没有用处可用_代替），一个是参数信息
+            this.setState(data)
+            console.log('我是List',data)
+          })
+          PubSub.publish('消息名',参数) 如 PubSub.publish('test',{isFirst:false,isLoading:true})
+        *  一般在组件挂载后（componentDidMount）订单消息   
+           组件卸载后取消订阅（componentWillUnmount）    
+
+##########################
+UI组件库的使用--antd
+  ---- 安装
+       yarn add antd
+  ---- 111     
