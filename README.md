@@ -148,3 +148,8 @@ this.msgis = PubSub.subscribe('status',函数(_,data))
 PubSub.unsubscribe(this.msgid) // 取消订阅
 ```
 
+#####
+注：运行这个项目需要安装 pubsub（消息订阅）、uuid、axios
+  ----  yarn add pubsub-js
+  ----  npm install uuid
+  ----  yarn add axios
