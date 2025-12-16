@@ -1,70 +1,150 @@
-# Getting Started with Create React App
+# 第2章 React组件式开发应用
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 2.1 学习笔记
 
-## Available Scripts
+* IOS\Android应用开发方式：
 
-In the project directory, you can run:
+1. 原生开发（OC\JAVA）
+2. 经过翻译生成原生应用（ReactNative\uniapp） 
+3. 加壳
 
-### `npm start`
+* 输入‘rcc’可快速输入：
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```js
+import React, { Component } from 'react'
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+export default class App extends Component {
+  render() {
+    return (
+      <div>
+        
+      </div>
+    )
+  }
+}
+```
 
-### `npm test`
+## 2.2 功能界面的组件化编码流程
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 2.2.1 通用流程
 
-### `npm run build`
+1. 拆分组件：根据功能点划分组件。
+2. 实现静态组件：使用组件实现静态页面效果
+3. 实现动态组件
+   3.1 动态显示初始化数据
+   3.1.1 数据类型
+   3.1.2 数据名称
+   3.1.3 保存在哪个组件
+       - 某个组件用：放在自身
+           - 某些组件用：放在共同父组件中 ==> 状态提升
+           3.2 交互（从绑定事件监听开始）
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+* 状态在哪里，操作状态的方法就在哪里
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 2.2.2 关于父子之间通信
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. 【父组件】给【子组件】传递数据：通过props传递
+2. 【子组件】给【父组件】传递数据：通过props传递，要求父提前给子传递一个有形参的函数
 
-### `npm run eject`
+### 2.2.3 关于check框
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+* checked:
+  - 不仅仅展示勾选的状态，后期还需要响应勾选的动作
+  - 注意：用了checked就必须配合onChange使用；
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+* defaultChecked：
+  - 只在第一次渲染时起作用，仅初次展示勾选状态，后期不会通过状态改变再次渲染。
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+* value和defaultValue也是同理的。
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 2.2.4 关于uuid (Universally Unique Identifier)
 
-## Learn More
+```powershell
+$ npm i uuid
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+使用：
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```js
+import { v4 as uuidv4 } from 'uuid';
+uuidv4(); // ⇨ '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d'
+```
 
-### Code Splitting
+## 2.3 react 脚手架配置代理总结
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- ***方法一：***
 
-### Analyzing the Bundle Size
+  在package.json中追加如下配置（端口号是目标服务器的端口号）：
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+   ```json
+  "proxy":"http://localhost:5000"
+   ```
 
-### Making a Progressive Web App
+   请求的地址改为本地地址+目标后缀
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+   ```js
+  url:'http://localhost:3000/students',
+  method:'GET'
+   ```
 
-### Advanced Configuration
+   说明：
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+        1. 优点：配置简单，前端请求资源时可以不加任何前缀
+        2. 缺点：不能配置多个代理。
+        3. 工作方式：上述方式配置代理，当用Ajax请求了3000不存在的资源时，该请求会转发给5000（如果3000存在资源，则优先匹配前端资源，localhost:3000 即是public路径）
 
-### Deployment
+- ***方法二：***
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+  安装http-proxy-middleware,
+  编写setupProxy.js配置具体代理规则：
 
-### `npm run build` fails to minify
+  ```js
+  const {createProxyMiddleware} = require('http-proxy-middleware')
+  
+  module.exports = function(app) {
+    app.use(
+      createProxyMiddleware( 
+        '/api1', // 只要/api 开头的请求，才转发给后端服务器
+        {
+          target:'http://localhost:5000',
+          changeOrigin:true, // 控制服务器接收到的请求头中host字段的值
+            // false(默认值)：服务器请求来自于原地址 localhost:3000
+            // true：服务器请求来自于5000（请求目标地址），可迷惑目标服务器
+          pathRewrite:{'^/api1':''} // 重写路径（目的：去掉api前缀）
+        }),
+      createProxyMiddleware( 
+        '/api2',
+        {
+          target:'http://localhost:5001',
+          changeOrigin:true, 
+          pathRewrite:{'^/api2':''} 
+        })
+    )
+  }
+  ```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 2.4 GitHub搜索案例
+
+* 列表展示页面需要暗藏几个元素：
+  1. welcome
+  2. loading...
+  3. users(内容展示)
+  4. error
+
+* 注意：通过response返回的error是一个对象，错误信息在下面的error.message
+
+## 2.5 消息订阅与发布
+
+* pubsub-js
+  npm install pubsub-js
+
+* 先订阅，再发布
+* 适用于任意组件间的通信
+* 要在组件componentWillUnmount中取消订阅
+
+```
+PubSub.publish('status',data)
+this.msgis = PubSub.subscribe('status',函数(_,data))
+PubSub.unsubscribe(this.msgid) // 取消订阅
+```
+
